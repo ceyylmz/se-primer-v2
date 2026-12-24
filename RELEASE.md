@@ -51,14 +51,14 @@ v2.0'da gölge ve kanarya mekanizması kodda ve birim testlerinde hazırdır, ge
 
 | Soru | Tarayıcı (`onnxruntime-web`) **seçilen** | Mobil, gömülü (`onnxruntime-react-native`) | Kendi sunucumuz (FastAPI, Render) |
 |---|---|---|---|
-| Ağ ve gecikme | İlk açılışta çalışma zamanı (yaklaşık 13 MB, sıkıştırılmamış) ve model (yaklaşık 0,6 KB) iner. Sonra tahmin yereldir | İnternetsiz çalışır | Her tahminde ağ gidiş dönüşü; ücretsiz katmanda uyuyan sunucunun açılması da beklenir |
+| Ağ ve gecikme | İlk açılışta çalışma zamanı (yaklaşık 15 MB, sıkıştırılmamış) ve model (yaklaşık 0,6 KB) iner. Sonra tahmin yereldir | İnternetsiz çalışır | Her tahminde ağ gidiş dönüşü; ücretsiz katmanda uyuyan sunucunun açılması da beklenir |
 | Veri cihazdan çıkar mı? | **Hayır** | Hayır | Evet, davranış verisi her sahnede gönderilir |
 | Model gizli kalır mı? | Hayır, dosya iner | Hayır, paketten çıkarılabilir | Dosya gizlidir; ama çok sayıda sorguyla davranışı kopyalanabilir |
 | Güncelleme | Yeni commit'e sabitlemek yeterli | Mağaza veya OTA güncellemesi | Sunucuyu yeniden dağıtmak |
 
 **Karar: tarayıcı.** Model yedi katsayı ve bir sabittir; gizlenecek bir değeri yoktur. Buna karşılık girdiler bir insanın ne kadar tereddüt ettiğini anlatır ve bunun cihazdan çıkmaması bizim için daha önemlidir.
 
-**Vazgeçtiklerimiz:** 0,6 KB'lık bir model için yaklaşık 13 MB çalışma zamanı indiriliyor. Bu boyuttaki bir lojistik regresyon on satır JavaScript'le de hesaplanabilirdi. ONNX'i seçmemizin nedeni, model türü değiştiğinde uygulama kodunun değişmemesi ve Python ile birebir aynı dosyayı çalıştırabilmektir. İkinci bedel uzaktan izlemedir: kayma (drift) ancak yeni bir veri toplama turuyla görülür.
+**Vazgeçtiklerimiz:** 0,6 KB'lık bir model için yaklaşık 15 MB çalışma zamanı indiriliyor. Bu boyuttaki bir lojistik regresyon on satır JavaScript'le de hesaplanabilirdi. ONNX'i seçmemizin nedeni, model türü değiştiğinde uygulama kodunun değişmemesi ve Python ile birebir aynı dosyayı çalıştırabilmektir. İkinci bedel uzaktan izlemedir: kayma (drift) ancak yeni bir veri toplama turuyla görülür.
 
 Tutora yazılan mesajlar bu kararın dışındadır; onlar v1'deki gibi sunucuya ve Gemini'ye gider.
 
