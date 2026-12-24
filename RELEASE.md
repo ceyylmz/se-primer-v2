@@ -7,15 +7,30 @@ Uygulamanın hangi modeli kullandığı tek dosyada yazar: [`src/uyum/yayin.json
 | Sürüm | Değişiklik |
 |---|---|
 | Uygulama v1 | Uyum sabit kuraldı: "Yeni başladım" diyen herkese aynı destek |
-| Model v1.0 | İlk model. Yalnızca sentetik veri. Amacı hattı uçtan uca kurmak ve geri dönülecek bir sürüm bırakmak |
-| Model v2.0 | Eğitim verisine gerçek oturumlar eklendi. Özellikler ve sözleşme aynı, bu yüzden iki sürüm birbirinin yerine geçebilir |
+| Uygulama v2.0 | Uyum kararını model veriyor. Yayındaki model: **v1.0** |
+| Model v1.0 (**yayında**) | İlk model. Yalnızca sentetik veriyle eğitildi ve kabul eşiklerini geçti |
+| Model v2.0 (**yayınlanmadı**) | Eğitime 15 gerçek oturum eklendi, eval kapısı durdurdu |
 
-Metrikler ilgili sürümün model kartındadır (`model/README.md`; `train.py` yazar).
+Metrikler model kartındadır (`model/README.md`; `train.py` yazar).
+
+### Model v2.0 neden yayınlanmadı?
+
+`python train.py` komutunu çalıştırdığınızda aynı sonucu görürsünüz:
+
+| Ölçüm | v2.0 adayı | Eşik (eğitimden önce, spec bölüm 17–20) |
+|---|---|---|
+| ROC AUC (test) | 0,708 | en az 0,70 |
+| Duyarlılık (test) | **0,627** | en az **0,65** |
+| Kesinlik (test) | 0,504 | v1 kuralından (0,385) yüksek |
+
+Toplanan 15 oturumda kararların çoğu 1 saniyeden kısa sürede, metin okunmadan verildi ([veri sözlüğü](data/SOZLUK.md)). Eşiği düşürmek yerine v1.0'da kaldık.
+
+Yayındaki v1.0 da bu 45 gerçek kararda denendi: ROC AUC **0,46**, yani rastgele tahminden iyi değil. **Modelin gerçek oyuncularda işe yaradığına dair kanıtımız yok.** Sentetik testteki 0,78 yalnızca kendi varsaydığımız kuralı geri bulduğunu gösterir. Sıradaki iş, metni okuyan oyunculardan yeni veri toplamaktır.
 
 ## Yayınlama
 
 ```bash
-python train.py                                  # eşik altındaysa durur
+python train.py --surum 1.0 --yalniz-sentetik    # yayındaki model; eşik altındaysa durur
 python yayinla.py --repo KULLANICI/se-primer-uyum  # parite, yükleme, etiket, commit'e sabitleme
 ```
 
@@ -28,7 +43,7 @@ python yayinla.py --geri-al
 git commit -am "Model geri alındı" && git push
 ```
 
-Komut `aktif` ile `onceki` sürümü değiştirir; uygulama yeniden yayınlanınca eski commit'e döner. Hugging Face'te hiçbir şey silinmez.
+Komut `aktif` ile `onceki` sürümü değiştirir; uygulama yeniden yayınlanınca eski commit'e döner. Hugging Face'te hiçbir şey silinmez. Şu an yayında tek model sürümü olduğu için dönülecek bir model yoktur; komut ikinci sürüm yayınlandığında çalışır. O zamana kadar geri dönüş, uygulamayı önceki git commit'inden yeniden yayınlamaktır.
 
 **Ne zaman geri alınır?** Parite testi kırılırsa, konsolda "Uyum modeli kullanılamadı" uyarısı görülürse ya da destek açılma oranı model kartındaki değerden 20 puandan fazla saparsa. Model hiç yüklenemezse geri almayı beklemeye gerek yoktur: oyun desteksiz sürer.
 
@@ -45,7 +60,7 @@ Komut `aktif` ile `onceki` sürümü değiştirir; uygulama yeniden yayınlanın
 
 **Bu ölçekte dürüst değerlendirme:** Bizim birkaç on oyuncumuz var. %5'lik kanarya birkaç oturum eder ve istatistiksel bir şey söylemez; yalnızca "çöküyor mu?" sorusunu yanıtlar. Bu yüzden bizim için asıl güvenlik aşaması gölge dağıtımdır: aday her oturumda çalışır ama kimseyi etkilemez. Gölge kayıtları oyuncunun cihazında kaldığı için uzaktan izleme yapılamaz; bu, veriyi cihazdan çıkarmama kararının bedelidir.
 
-v2.0'da gölge ve kanarya mekanizması kodda ve birim testlerinde hazırdır, gerçek trafikle henüz uygulanmamıştır.
+Gölge ve kanarya mekanizması kodda ve birim testlerinde hazırdır; ikinci bir model sürümü yayınlanmadığı için gerçek trafikle henüz uygulanmamıştır.
 
 ## Mimari karar: model nerede çalışmalı?
 

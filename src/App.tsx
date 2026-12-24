@@ -51,7 +51,7 @@ function Oyun() {
   /** Sahne açılırken, yalnızca önceki adımların davranışıyla çağrılır. */
   const sahneyeGir = (sahne: 1 | 2 | 3, riskli: number) => {
     const d: Davranis = {
-      seviye: level === 'experienced' ? 1 : 0, sahne_no: sahne, tekrar_no: oku('uyum-tekrar', 0),
+      seviye: level === 'experienced' ? 1 : 0, sahne_no: sahne, tekrar_no: Math.min(oku('uyum-tekrar', 0), 5),
       onceki_sure_sn: (Date.now() - adimBasi.current) / 1000, gidip_gelme: tereddut.current.sayi,
       onceki_riskli_sayisi: riskli, ipucu_sayisi: ipucu.current,
     };

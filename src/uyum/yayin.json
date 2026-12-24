@@ -1,5 +1,9 @@
 {
-  "aktif": { "surum": "1.0", "repo": null, "commit": null },
+  "aktif": {
+    "surum": "1.0",
+    "repo": "ceyylmz/se-primer-uyum",
+    "commit": "5d1382234e2bda864c9d9a0a9521088e0b705592"
+  },
   "onceki": null,
   "aday": null,
   "mod": "tam",

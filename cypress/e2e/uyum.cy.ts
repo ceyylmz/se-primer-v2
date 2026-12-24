@@ -70,7 +70,7 @@ describe('Uyum modeli', () => {
     bas('Sonraki karara geç');
     bas('Verileri maskele');
     bas('Sonuçları gör');
-    cy.get('[data-cy=veri-seridi]').should('contain', '1/5');
+    cy.get('[data-cy=veri-seridi]').should('contain', '0/5').and('contain', '1 oyun sayılmadı');
     cy.window().then((w) => {
       const s = JSON.parse(w.localStorage.getItem('uyum-satirlar')!);
       expect(s.map((x: { riskli_secti: number }) => x.riskli_secti)).to.deep.equal([0, 1, 0]);

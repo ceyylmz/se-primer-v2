@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ADLAR, kirp, sozlesmeUygun, Tereddut, type Config } from '../src/uyum/davranis.ts';
 import { dilim, dosyaAdresi, surumSec, type Yayin } from '../src/uyum/surum.ts';
-import { csv, SUTUNLAR, tamOturumlar, yeniKatilimci, yeniOturum, type Satir } from '../src/uyum/kayit.ts';
+import { csv, SUTUNLAR, tamOturumlar, okunmusOturumlar, yeniKatilimci, yeniOturum, type Satir } from '../src/uyum/kayit.ts';
 
 const config = JSON.parse(readFileSync('model/config.json', 'utf8')) as Config;
 const c = (n: string) => n.repeat(40);
@@ -46,4 +46,12 @@ test('CSV: rastgele kimlik, doğru sütunlar, yarım oturum dışarıda', () => 
   assert.equal(cikti[0], ['oturum_id', 'katilimci_id', ...ADLAR, 'riskli_secti', 'kaynak'].join(','));
   assert.match(cikti[1]!, /^g-[0-9a-f]{12},k-[0-9a-f]{6},0,1,0,1\.2,0,0,0,0,gercek$/);
   assert.equal(SUTUNLAR.length, 11);
+});
+test('okunmadan geçilen oturum sayılmaz', () => {
+  const satir = (id: string, sahne: number, sure: number): Satir => ({ oturum_id: id, katilimci_id: 'k-000000', riskli_secti: 0,
+    davranis: { seviye: 0, sahne_no: sahne, tekrar_no: 0, onceki_sure_sn: sure, gidip_gelme: 0, onceki_riskli_sayisi: 0, ipucu_sayisi: 0 } });
+  // 1. sahnedeki süre giriş ekranına aittir; uzun olması oturumu geçerli yapmaz.
+  const hizli = [satir('h', 1, 60), satir('h', 2, 0.5), satir('h', 3, 0.6)];
+  const yavas = [satir('y', 1, 2), satir('y', 2, 9), satir('y', 3, 4)];
+  assert.deepEqual([...new Set(okunmusOturumlar([...hizli, ...yavas]).map((s) => s.oturum_id))], ['y']);
 });

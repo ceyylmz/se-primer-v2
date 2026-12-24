@@ -20,6 +20,14 @@ export function tamOturumlar(satirlar: Satir[]): Satir[] {
   return satirlar.filter((s) => say.get(s.oturum_id) === 3);
 }
 
+/** İki kararının ortalaması 3 saniyenin altındaysa oyuncu sahneyi okumamıştır. Aynı kural veri_ekle.py içinde de var. */
+export const EN_AZ_ORTALAMA_SN = 3;
+export function okunmusOturumlar(satirlar: Satir[]): Satir[] {
+  const sure = new Map<string, number>();
+  for (const s of satirlar) if (s.davranis.sahne_no > 1) sure.set(s.oturum_id, (sure.get(s.oturum_id) ?? 0) + s.davranis.onceki_sure_sn);
+  return satirlar.filter((s) => (sure.get(s.oturum_id) ?? 0) / 2 >= EN_AZ_ORTALAMA_SN);
+}
+
 export function oku<T>(anahtar: string, yoksa: T): T {
   try { return JSON.parse(localStorage.getItem(anahtar) ?? 'null') ?? yoksa; } catch { return yoksa; }
 }
