@@ -6,8 +6,7 @@ Oyuncu, laboratuvar sonuçlarının yanlış hastaya görünmesiyle başlayan ku
 
 ## Bağlantılar
 
-- Çalışan uygulama: https://incident-control-sre-simulation-ops-center.ai.studio/
-- AI Studio projesi: https://ai.studio/apps/6e5b63b6-1048-49d2-9754-53842d90d3e1
+- Çalışan uygulama (AI Studio): https://se-primer-8757.ai.studio
 - Demo video: [docs/demo.mp4](docs/demo.mp4) (54 sn, Cypress kaydı, tutor yanıtı gerçek Gemini)
 
 ## Temel özellikler
