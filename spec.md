@@ -256,3 +256,80 @@ Bu spesifikasyon, aşağıdaki koşullar sağlandığında uygulanmış sayılı
 - beş kabul örneği ve sekiz karar yolu testlerden geçer,
 - gerçek kişisel veri kullanılmaz.
 
+
+---
+
+# v2 — Oyuncuya uyum sağlayan model
+
+Bu bölüm, model eğitilmeden önce yazıldı ve ayrı bir commit olarak kaydedildi. Eşikler sonuca bakılarak değiştirilmez.
+
+## 17. Gereksinim
+
+v1'de uyum sabit bir kurala dayanıyordu: "Yeni başladım" diyen herkes aynı desteği görürdü. Oysa bir oyuncunun desteğe ihtiyacı, kendisi hakkında söylediğinden çok nasıl davrandığından anlaşılabilir.
+
+**Modelin sorusu:** Bu oyuncu, birazdan göreceği kararda riskli seçeneği seçmeye ne kadar yakın?
+
+Tahmin her sahne açılırken, yalnızca o ana kadarki davranışla yapılır. Oyuncunun o sahnede yaptıkları girdi değildir; böylece eğitimde ve oyunda aynı bilgi kullanılır.
+
+| Girdi | Birim | Neden? |
+|---|---|---|
+| `seviye` | 0 yeni, 1 deneyimli | Oyuncunun kendi beyanı |
+| `sahne_no` | 1–3 | Kararların zorluğu farklı |
+| `tekrar_no` | 0–5 | Senaryoyu daha önce kaç kez bitirdi |
+| `onceki_sure_sn` | saniye, 0–120 | Bir önceki adımda ne kadar düşündü |
+| `gidip_gelme` | adet, 0–10 | Bir önceki adımda seçenekler arasında kaç kez gidip geldi (tereddüt) |
+| `onceki_riskli_sayisi` | 0–2 | Bu oyunda şimdiye kadarki riskli karar sayısı |
+| `ipucu_sayisi` | adet, 0–5 | Tutora şimdiye kadar kaç mesaj yazdı |
+
+**Etiket:** `riskli_secti` (1: oyuncu bu sahnede riskli seçeneği seçti ya da süresi doldu). Elle etiketleme gerekmez; sonucu oyunun kendisi gözlemler.
+
+**Oyunda ne değişir?** Olasılık karar eşiğini geçerse o sahnede destek açılır:
+
+1. Seçeneklerin üstünde, iki seçeneğin bedelini tarttıran bir soru kartı çıkar. Kart doğru cevabı söylemez.
+2. 2. ve 3. sahnede, süreli oynayan oyuncuya 20 saniye eklenir.
+3. "Ne oldu?" ve "Neden?" metinleri sade anlatıma geçer.
+
+Model oyunun sonucunu hesaplamaz ve hiçbir seçeneği kapatmaz. Model yüklenemezse oyun v1 kurallarıyla, desteksiz sürer.
+
+## 18. Eval ve kabul eşiği
+
+- **Ayırma:** Oturumların %25'i test için ayrılır. Aynı oturumun satırları iki tarafa bölünmez.
+- **Karar eşiği:** Yalnızca eğitim bölümünde, çapraz doğrulama ile seçilir: riskli kararların en az %70'ini yakalayan en yüksek eşik.
+
+Bir sürüm ancak test bölümünde **üç koşulu da** sağlarsa yayınlanır:
+
+| Ölçüt | Eşik |
+|---|--:|
+| ROC AUC | en az 0,70 |
+| Riskli kararlarda duyarlılık (recall) | en az 0,65 |
+| Kesinlik (precision), v1 kuralının ("yeni başlayana destek ver") kesinliğinden | yüksek |
+
+- Koşul sağlanmazsa `train.py` hata koduyla durur ve `model/` klasörüne dokunmaz.
+- v2.0 ve sonrası için en az 15 gerçek oturum zorunludur.
+- Gerçek oturumların metrikleri ayrıca raporlanır. 15 oturum bir eşik koymak için az olduğundan bu değerler kapı değil, bilgidir.
+
+## 19. Yeni kabul örnekleri
+
+### Kabul örneği 6 — Aynı sahne, iki oyuncu, iki karar
+
+**Verilen:** İki oyuncu da "Yeni başladım" demiştir. Birincisi girişi okumuş ve ilk kararı güvenli vermiştir. İkincisi seçenekler arasında gidip gelmiş, birkaç saniyede riskli karar vermiştir.  
+**Ne zaman:** İkisi de 2. sahneyi açar.  
+**O zaman:** Birincisi destek kartı görmez, ikincisi görür. İkisinde de iki seçenek aynı metinle ve etkin durumdadır.
+
+### Kabul örneği 7 — Model yoksa oyun durmaz
+
+**Verilen:** `model.onnx` indirilememiştir ya da SHA-256 özeti beklenenle aynı değildir.  
+**Ne zaman:** Oyuncu senaryoyu başlatır.  
+**O zaman:** Destek kartı çıkmaz, üç karar ve iki son v1'deki gibi çalışır.
+
+### Kabul örneği 8 — Eşik altı sürüm yayınlanmaz
+
+**Verilen:** Eğitilen modelin test ROC AUC değeri 0,70'in altındadır.  
+**Ne zaman:** `python train.py` çalışır.  
+**O zaman:** Betik hangi koşulun sağlanmadığını yazar, sıfırdan farklı kodla çıkar, `model/model.onnx` ve `model/config.json` değişmez.
+
+## 20. v2 kapsam dışı
+
+- LLM ince ayarı, ücretli barındırma, kullanıcı hesabı
+- Ad, e-posta, cihaz kimliği, IP, konum veya tutora yazılan metnin toplanması
+- Modelin oyuncu hakkında kalıcı profil tutması
