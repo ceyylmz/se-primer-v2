@@ -1,0 +1,84 @@
+{
+  "ad": "se-primer-uyum",
+  "surum": "1.0",
+  "gorev": "Oyuncunun bu sahnede riskli seçeneği seçme olasılığı",
+  "model_sha256": "94edcfe8791a66e53b6a117bfc876672ab242330dd1f4ad3d5df14bf29177e0a",
+  "girdi_adi": "girdi",
+  "cikti_adi": "probabilities",
+  "pozitif_sinif_indeksi": 1,
+  "ozellikler": [
+    {
+      "ad": "seviye",
+      "min": 0,
+      "max": 1,
+      "aciklama": "0: yeni başladım, 1: deneyimliyim"
+    },
+    {
+      "ad": "sahne_no",
+      "min": 1,
+      "max": 3,
+      "aciklama": "Tahmin yapılan karar"
+    },
+    {
+      "ad": "tekrar_no",
+      "min": 0,
+      "max": 5,
+      "aciklama": "Senaryoyu daha önce kaç kez bitirdi"
+    },
+    {
+      "ad": "onceki_sure_sn",
+      "min": 0,
+      "max": 120,
+      "aciklama": "Bir önceki adımda geçen süre (saniye)"
+    },
+    {
+      "ad": "gidip_gelme",
+      "min": 0,
+      "max": 10,
+      "aciklama": "Bir önceki adımda seçenekler arasında gidip gelme"
+    },
+    {
+      "ad": "onceki_riskli_sayisi",
+      "min": 0,
+      "max": 2,
+      "aciklama": "Bu oyunda şimdiye kadarki riskli karar"
+    },
+    {
+      "ad": "ipucu_sayisi",
+      "min": 0,
+      "max": 5,
+      "aciklama": "Tutora şimdiye kadar yazılan mesaj"
+    }
+  ],
+  "siniflar": [
+    "guvenli",
+    "riskli"
+  ],
+  "karar_esigi": 0.36,
+  "kabul": {
+    "min_roc_auc": 0.7,
+    "min_duyarlilik": 0.65,
+    "kesinlik": "v1 kuralından yüksek"
+  },
+  "metrikler": {
+    "test": {
+      "satir": 300,
+      "riskli_orani": 0.34,
+      "roc_auc": 0.7841,
+      "duyarlilik": 0.7941,
+      "kesinlik": 0.5329,
+      "destek_orani": 0.5067,
+      "v1_kurali_kesinlik": 0.4068,
+      "v1_kurali_duyarlilik": 0.7059
+    },
+    "gercek": null
+  },
+  "veri": {
+    "sentetik_oturum": 400,
+    "gercek_oturum": 0,
+    "gercek_katilimci": 0,
+    "csv_sha256": "d8aea0d8c1cabfa43f40c53901c2817afaf97d3c910332ac6a91ba89e95c034e"
+  },
+  "tohum": 42,
+  "parite_toleransi": 0.0001
+}
