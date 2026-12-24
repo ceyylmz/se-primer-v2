@@ -1,0 +1,6 @@
+{
+  "name": "SE Primer",
+  "description": "Yazılım Mühendisliği Karar Simülasyonu - Kurgusal kriz ve olay yönetimi mobil eğitim uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
