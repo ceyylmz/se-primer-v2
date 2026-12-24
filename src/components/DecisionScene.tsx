@@ -13,6 +13,7 @@ import {
   Send,
   Info
 } from 'lucide-react';
+import type { Karar } from '../uyum/model.ts';
 
 interface DecisionSceneProps {
   decision: DecisionData;
@@ -22,6 +23,9 @@ interface DecisionSceneProps {
   goal: UserGoal;
   timeLeft: number;
   selectedChoice: DecisionOption | null;
+  uyum: Karar | null;
+  onBak: (secenek: DecisionOption) => void;
+  onIpucu: () => void;
   onSelectChoice: (choice: DecisionOption) => void;
   onNext: () => void;
 }
@@ -34,6 +38,9 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
   goal,
   timeLeft,
   selectedChoice,
+  uyum,
+  onBak,
+  onIpucu,
   onSelectChoice,
   onNext,
 }) => {
@@ -45,12 +52,14 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
 
   const decisionNumber = currentIndex + 1; // 1, 2, 3
   const isExperienced = level === 'experienced';
+  const anlatim: UserLevel = uyum?.destek ? 'beginner' : level;
 
   // Yanıtı sunucudaki Gemini tutoru yazar. Sunucuya ulaşılamazsa hazır soru gösterilir.
   const handleAskTutor = async (e: React.FormEvent) => {
     e.preventDefault();
     const message = userTutorQuery.trim();
     if (!message || isAsking) return;
+    onIpucu();
     setIsAsking(true);
     setAsked(message);
     setUserTutorQuery('');
@@ -168,6 +177,15 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
           </h2>
         </div>
 
+        {/* Uyum modeli desteği: cevabı söylemez, iki bedeli de tarttırır */}
+        {uyum?.destek && (
+          <div className="p-3 rounded-2xl border border-[#F59E42]/60 bg-[#0D2742] text-[13px]" data-cy="destek">
+            <p className="font-semibold text-[#F59E42] mb-1">Seçmeden önce bir dakika</p>
+            <p>İki yolun da bir bedeli var. Bu bedeli kim öder ve hangisi sonradan geri alınabilir?</p>
+            {isExperienced && currentIndex > 0 && <p className="mt-1 text-[#A9C1D8]">Sana 20 saniye eklendi.</p>}
+          </div>
+        )}
+
         {/* Choice Cards (A and B) */}
         <div className="space-y-2.5">
           {(['A', 'B'] as DecisionOption[]).map((opt) => {
@@ -179,6 +197,8 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
                 key={opt}
                 type="button"
                 disabled={selectedChoice !== null}
+                onPointerEnter={() => onBak(opt)}
+                onFocus={() => onBak(opt)}
                 onClick={() => onSelectChoice(opt)}
                 className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 ${
                   isSelected
@@ -284,6 +304,12 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
           )}
         </div>
 
+        {uyum && (
+          <p className="text-[11px] text-[#A9C1D8]" data-cy="uyum" data-destek={uyum.destek} data-p={uyum.p.toFixed(6)}>
+            Uyum modeli v{uyum.surum}: destek ihtiyacı %{Math.round(uyum.p * 100)}{uyum.destek ? ', destek açıldı' : ''}
+          </p>
+        )}
+
         {/* Feedback Area (Shown after a choice is selected) */}
         {selectedChoice && feedbackData && choiceData && (
           <div className="pt-2 pb-6 space-y-3 animate-fade-in">
@@ -317,11 +343,11 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#A9C1D8] mb-1 flex items-center justify-between">
                   <span>Ne oldu?</span>
                   <span className="text-[10px] font-mono text-[#A9C1D8]/70 normal-case">
-                    {level === 'beginner' ? 'Sade açıklama' : 'Teknik özet'}
+                    {anlatim === 'beginner' ? 'Sade açıklama' : 'Teknik özet'}
                   </span>
                 </div>
                 <div className="text-[13px] text-[#FFF7E8] leading-relaxed">
-                  {feedbackData.whatHappened[level]}
+                  {feedbackData.whatHappened[anlatim]}
                 </div>
               </div>
 
@@ -338,7 +364,7 @@ export const DecisionScene: React.FC<DecisionSceneProps> = ({
                   </span>
                 </div>
                 <div className="text-[13px] text-[#FFF7E8] leading-relaxed">
-                  {feedbackData.why[level][role]}
+                  {feedbackData.why[anlatim][role]}
                 </div>
               </div>
             </div>

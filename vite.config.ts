@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    assetsInclude: ['**/*.onnx'],
+    optimizeDeps: { exclude: ['onnxruntime-web'] },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

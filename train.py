@@ -149,9 +149,77 @@ def main():
     CIKTI.mkdir(exist_ok=True)
     (CIKTI / "model.onnx").write_bytes(ham)
     yaz(CIKTI / "config.json", config)
+    (CIKTI / "README.md").write_text(kart(config), encoding="utf-8", newline="\n")
     yaz(PARITE_JSON, {"surum": a.surum, "tolerans": PARITE, "ornekler": [
         {"girdi": g, "p": round(float(p), 8)} for g, p in zip(REFERANS, onnx_olasilik(ham, np.clip(REFERANS, ALT, UST)))]})
     print(f"TAMAM: v{a.surum} model/ klasörüne yazıldı ({len(ham)} bayt)")
+
+
+def tr(x) -> str:
+    return "ölçülemedi" if x is None else f"{x:.2f}".replace(".", ",")
+
+
+def kart(c: dict) -> str:
+    """Model kartı (Mitchell vd., 2019). Sayılar config.json'dan yazılır, elle güncellenmez."""
+    t, g, v = c["metrikler"]["test"], c["metrikler"]["gercek"], c["veri"]
+    satir = lambda ad, m: f"| {ad} | {m['satir']} | {tr(m['roc_auc'])} | {tr(m['duyarlilik'])} | {tr(m['kesinlik'])} | {tr(m['v1_kurali_kesinlik'])} | {tr(m['destek_orani'])} |\n"
+    tablo = satir("Test bölümü", t) + (satir("Yalnız gerçek oturumlar", g) if g else "")
+    if g:
+        gercek_notu = (f"Gerçek oturumlar {v['gercek_katilimci']} kişiden geldi. Her kişi, kendi verisi eğitimden çıkarılarak ölçüldü. "
+                       "Bu kadar az kişiyle bulunan değerler kesin değildir; yalnızca yön gösterir.")
+    else:
+        gercek_notu = ("**Bu sürümde gerçek kullanıcı verisi yoktur.** Metrikler, modelin bizim yazdığımız sentetik kuralı ne kadar "
+                       "geri bulduğunu gösterir; gerçek oyuncularda başarısını göstermez.")
+    ozellik = "\n".join(f"| `{o['ad']}` | {o['min']}–{o['max']} | {o['aciklama']} |" for o in c["ozellikler"])
+    return f"""---
+language: tr
+library_name: onnx
+pipeline_tag: tabular-classification
+tags: [onnx, sklearn, logistic-regression, education]
+---
+
+# SE Primer uyum modeli v{c['surum']}
+
+## Amaç
+
+SE Primer adlı eğitim oyununda, oyuncunun **birazdan göreceği kararda riskli seçeneği seçme olasılığını** tahmin eder. Olasılık {tr(c['karar_esigi'])} veya üstüyse oyun o sahnede destek açar: bir soru kartı, süreli oyuncuya 20 saniye ve sade anlatım.
+
+Tür: standartlaştırma + lojistik regresyon (scikit-learn), ONNX'e aktarıldı. Dosyalar: `model.onnx`, `config.json` (sözleşme).
+
+## Girdiler
+
+| Özellik (bu sırayla) | Aralık | Anlamı |
+|---|---|---|
+{ozellik}
+
+Değerler modele verilmeden önce aralığa kırpılır. Çıktı `probabilities`, ikinci sütun riskli olasılığıdır.
+
+## Veri
+
+{v['sentetik_oturum']} sentetik ve {v['gercek_oturum']} gerçek oturum; her oturum 3 karardır. Sentetik veri, tohumu {c['tohum']} olan `sentetik.py` ile üretildi ve kuralı bizim varsayımımızdır. Kişisel veri yoktur.
+
+## Metrikler
+
+| | Karar sayısı | ROC AUC | Duyarlılık | Kesinlik | v1 kuralının kesinliği | Destek açılma oranı |
+|---|--:|--:|--:|--:|--:|--:|
+{tablo}
+Kabul eşiği eğitimden önce yazıldı: ROC AUC en az {tr(c['kabul']['min_roc_auc'])}, duyarlılık en az {tr(c['kabul']['min_duyarlilik'])}, kesinlik v1 kuralından yüksek.
+
+{gercek_notu}
+
+## Sınırlar
+
+- Test bölümünün çoğu sentetiktir. Yüksek bir değer, gerçek oyuncuları iyi tahmin ettiği anlamına gelmez.
+- Desteklerin yaklaşık {round((1 - t['kesinlik']) * 100)}/100'ü, güvenli seçecek oyuncuya açılır. Destek zararsız olduğu için kaçırmak yerine fazla açmak tercih edildi.
+- `gidip_gelme` fare ve klavyede ölçülür; dokunmatik ekranda çoğunlukla 0'dır. Telefondaki oyuncunun tereddüdü eksik görülür.
+- Tek senaryo ve üç kararla eğitildi; başka senaryoya taşınamaz.
+
+## Kullanılmaması gereken durumlar
+
+- Öğrenciye not vermek, onu sıralamak veya işe alım
+- Bir kişinin bilgisi, dikkati ya da kişiliği hakkında sonuç çıkarmak
+- Gerçek olay yönetimi veya sağlıkla ilgili kararlar
+"""
 
 
 def yaz(yol: Path, veri) -> None:

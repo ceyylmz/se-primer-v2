@@ -1,19 +1,19 @@
 {
   "name": "se-primer",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:e2e": "node scripts/with-server.mjs cypress run --spec cypress/e2e/se-primer.cy.ts",
+    "test:e2e": "node scripts/with-server.mjs cypress run --spec \"cypress/e2e/se-primer.cy.ts,cypress/e2e/parite.cy.ts,cypress/e2e/uyum.cy.ts\"",
     "test:e2e:open": "cypress open",
     "start": "node scripts/start.mjs",
     "test": "tsx --test tests/*.test.ts",
     "eval:tutor": "tsx eval/run-tutor-eval.ts",
-    "demo": "node scripts/with-server.mjs cypress run --spec cypress/e2e/demo.cy.ts"
+    "demo": "node scripts/with-server.mjs cypress run --spec cypress/e2e/demo-v2.cy.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -23,6 +23,7 @@
     "express": "^4.21.2",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0"
