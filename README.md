@@ -18,7 +18,7 @@ Başlangıç reposundaki örnek "ipucuna ihtiyacı var mı?" diye soruyordu ve b
 
 ## Bağlantılar
 
-- Çalışan uygulama: yayınlanınca eklenecek
+- Çalışan uygulama: https://se-primer-v2-1.ai.studio
 - Hugging Face modeli (commit'li): https://huggingface.co/ceyylmz/se-primer-uyum/tree/5d1382234e2bda864c9d9a0a9521088e0b705592
 - Demo video (63 sn): https://github.com/ceyylmz/se-primer-v2/blob/main/docs/demo-v2.mp4
 - v1: https://github.com/ceyylmz/se-primer
